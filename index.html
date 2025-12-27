@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>CRM App - Reminders Flow</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* Mobile Frame */
+        .mobile-frame {
+            width: 375px;
+            height: 812px;
+            background: white;
+            border-radius: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            position: relative;
+            border: 12px solid #111;
+        }
+
+        /* Status Bar */
+        .status-bar {
+            height: 44px;
+            background: #fff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 24px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #111;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .time {
+            font-weight: 700;
+        }
+
+        .status-icons i {
+            margin-left: 8px;
+        }
+
+        /* App Header */
+        .app-header {
+            padding: 20px 24px 16px;
+            border-bottom: 1px solid #eaeaea;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .back-btn {
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: #007aff;
+            cursor: pointer;
+            padding: 4px;
+        }
+
+        .app-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #111;
+        }
+
+        .header-actions button {
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: #007aff;
+            cursor: pointer;
+            padding: 4px;
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 24px;
+            height: calc(100% - 124px);
+            overflow-y: auto;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: #111;
+        }
+
+        /* Reminder Card */
+        .reminder-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            border: 1px solid #eaeaea;
+        }
+
+        .reminder-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .reminder-title {
+            font-weight: 700;
+            font-size: 16px;
+            color: #111;
+        }
+
+        .reminder-status {
+            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .status-active {
+            background: #d4f7e2;
+            color: #0a7b42;
+        }
+
+        .reminder-details {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 16px;
+            line-height: 1.5;
+        }
+
+        .reminder-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: #888;
+        }
+
+        /* Floating Action Button */
+        .fab {
+            position: absolute;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #007aff, #0056cc);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            box-shadow: 0 8px 20px rgba(0, 122, 255, 0.4);
+            cursor: pointer;
+            border: none;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .fab:hover, .fab:active {
+            transform: scale(1.05);
+            box-shadow: 0 10px 25px rgba(0, 122, 255, 0.5);
+        }
+
+        /* Modal Overlay */
+        .modal-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+
+        .modal-content {
+            background: white;
+            width: 90%;
+            max-width: 340px;
+            border-radius: 24px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+        }
+
+        .modal-title {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #111;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #ddd;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: border 0.3s;
+        }
+
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            outline: none;
+            border-color: #007aff;
+        }
+
+        .form-textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: #007aff;
+            color: white;
+        }
+
+        .btn-primary:hover, .btn-primary:active {
+            background: #0056cc;
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-secondary:hover, .btn-secondary:active {
+            background: #e0e0e0;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #888;
+        }
+
+        .empty-icon {
+            font-size: 48px;
+            margin-bottom: 20px;
+            color: #ccc;
+        }
+
+        .empty-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        /* Notification */
+        .notification {
+            position: absolute;
+            top: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #0a7b42;
+            color: white;
+            padding: 14px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            box-shadow: 0 8px 20px rgba(10, 123, 66, 0.3);
+            z-index: 1000;
+            display: none;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { top: 70px; opacity: 0; }
+            to { top: 100px; opacity: 1; }
+        }
+
+        /* Tab Bar */
+        .tab-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 84px;
+            background: white;
+            border-top: 1px solid #eaeaea;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding-bottom: 10px;
+        }
+
+        .tab-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #888;
+            text-decoration: none;
+            padding: 10px;
+            border-radius: 12px;
+            transition: all 0.2s;
+        }
+
+        .tab-item.active {
+            color: #007aff;
+        }
+
+        .tab-icon {
+            font-size: 22px;
+            margin-bottom: 4px;
+        }
+
+        .tab-label {
+            font-size: 11px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <!-- Mobile App Interface -->
+    <div class="mobile-frame">
+        <!-- Status Bar -->
+        <div class="status-bar">
+            <div class="time">9:41</div>
+            <div class="status-icons">
+                <i class="fas fa-signal"></i>
+                <i class="fas fa-wifi"></i>
+                <i class="fas fa-battery-full"></i>
+            </div>
+        </div>
+
+        <!-- App Header -->
+        <header class="app-header">
+            <div class="header-left">
+                <button class="back-btn" id="backBtn">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <h1 class="app-title">Reminders</h1>
+            </div>
+            <div class="header-actions">
+                <button id="searchBtn">
+                    <i class="fas fa-search"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content" id="mainContent">
+            <h2 class="section-title">Today's Reminders</h2>
+            
+            <!-- Reminder List (Dynamically Populated) -->
+            <div id="remindersList">
+                <!-- Reminder cards will be inserted here by JavaScript -->
+            </div>
+
+            <!-- Empty State (Initially Hidden) -->
+            <div class="empty-state" id="emptyState">
+                <div class="empty-icon">
+                    <i class="far fa-bell"></i>
+                </div>
+                <h3 class="empty-title">No reminders yet</h3>
+                <p>Create your first reminder to stay on track</p>
+            </div>
+        </main>
+
+        <!-- Tab Bar -->
+        <nav class="tab-bar">
+            <a href="#" class="tab-item active">
+                <i class="fas fa-home tab-icon"></i>
+                <span class="tab-label">Home</span>
+            </a>
+            <a href="#" class="tab-item">
+                <i class="fas fa-calendar-alt tab-icon"></i>
+                <span class="tab-label">Calendar</span>
+            </a>
+            <a href="#" class="tab-item">
+                <i class="fas fa-bell tab-icon"></i>
+                <span class="tab-label">Reminders</span>
+            </a>
+            <a href="#" class="tab-item">
+                <i class="fas fa-user tab-icon"></i>
+                <span class="tab-label">Profile</span>
+            </a>
+        </nav>
+
+        <!-- Floating Action Button -->
+        <button class="fab" id="fabBtn">
+            <i class="fas fa-plus"></i>
+        </button>
+
+        <!-- Notification -->
+        <div class="notification" id="notification">
+            Reminder created successfully!
+        </div>
+
+        <!-- Modal for Creating New Reminder -->
+        <div class="modal-overlay" id="modalOverlay">
+            <div class="modal-content">
+                <h2 class="modal-title">New Reminder</h2>
+                <form id="reminderForm">
+                    <div class="form-group">
+                        <label class="form-label" for="reminderTitle">Title</label>
+                        <input type="text" class="form-input" id="reminderTitle" placeholder="E.g., Call client" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="reminderDescription">Description</label>
+                        <textarea class="form-textarea" id="reminderDescription" placeholder="Add details about this reminder"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="reminderDate">Date & Time</label>
+                        <input type="datetime-local" class="form-input" id="reminderDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="reminderPriority">Priority</label>
+                        <select class="form-select" id="reminderPriority">
+                            <option value="low">Low</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="high">High</option>
+                        </select>
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="btn btn-secondary" id="cancelBtn">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Create Reminder</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample Reminders Data
+        let reminders = [
+            {
+                id: 1,
+                title: "Follow up with Alex Johnson",
+                description: "Discuss Q3 marketing plan and budget approval",
+                date: "Today, 2:00 PM",
+                priority: "high",
+                status: "active"
+            },
+            {
+                id: 2,
+                title: "Send contract to new client",
+                description: "Email signed contract documents to Sarah Miller",
+                date: "Today, 4:30 PM",
+                priority: "medium",
+                status: "active"
+            },
+            {
+                id: 3,
+                title: "Team weekly sync",
+                description: "Weekly progress meeting with the sales team",
+                date: "Tomorrow, 10:00 AM",
+                priority: "medium",
+                status: "active"
+            }
+        ];
+
+        // DOM Elements
+        const remindersList = document.getElementById('remindersList');
+        const emptyState = document.getElementById('emptyState');
+        const fabBtn = document.getElementById('fabBtn');
+        const modalOverlay = document.getElementById('modalOverlay');
+        const reminderForm = document.getElementById('reminderForm');
+        const cancelBtn = document.getElementById('cancelBtn');
+        const backBtn = document.getElementById('backBtn');
+        const searchBtn = document.getElementById('searchBtn');
+        const notification = document.getElementById('notification');
+        const reminderTitleInput = document.getElementById('reminderTitle');
+        const reminderDescriptionInput = document.getElementById('reminderDescription');
+        const reminderDateInput = document.getElementById('reminderDate');
+        const reminderPriorityInput = document.getElementById('reminderPriority');
+
+        // Set default datetime to next hour
+        const nextHour = new Date();
+        nextHour.setHours(nextHour.getHours() + 1);
+        reminderDateInput.value = nextHour.toISOString().slice(0, 16);
+
+        // Function to render reminders
+        function renderReminders() {
+            remindersList.innerHTML = '';
+            
+            if (reminders.length === 0) {
+                emptyState.style.display = 'block';
+                return;
+            }
+            
+            emptyState.style.display = 'none';
+            
+            reminders.forEach(reminder => {
+                const reminderCard = document.createElement('div');
+                reminderCard.className = 'reminder-card';
+                reminderCard.innerHTML = `
+                    <div class="reminder-header">
+                        <h3 class="reminder-title">${reminder.title}</h3>
+                        <span class="reminder-status status-active">${reminder.priority.toUpperCase()}</span>
+                    </div>
+                    <p class="reminder-details">${reminder.description}</p>
+                    <div class="reminder-meta">
+                        <span><i class="far fa-clock"></i> ${reminder.date}</span>
+                        <button class="mark-done" data-id="${reminder.id}">Mark Done</button>
+                    </div>
+                `;
+                remindersList.appendChild(reminderCard);
+            });
+            
+            // Add event listeners to "Mark Done" buttons
+            document.querySelectorAll('.mark-done').forEach(button => {
+                button.addEventListener('click', function() {
+                    const id = parseInt(this.getAttribute('data-id'));
+                    markReminderAsDone(id);
+                });
+            });
+        }
+
+        // Function to mark reminder as done
+        function markReminderAsDone(id) {
+            reminders = reminders.filter(reminder => reminder.id !== id);
+            renderReminders();
+            showNotification('Reminder completed!');
+        }
+
+        // Function to show notification
+        function showNotification(message) {
+            notification.textContent = message;
+            notification.style.display = 'block';
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        }
+
+        // Function to generate a unique ID
+        function generateId() {
+            return reminders.length > 0 ? Math.max(...reminders.map(r => r.id)) + 1 : 1;
+        }
+
+        // Event Listeners
+        fabBtn.addEventListener('click', () => {
+            modalOverlay.style.display = 'flex';
+        });
+
+        cancelBtn.addEventListener('click', () => {
+            modalOverlay.style.display = 'none';
+            reminderForm.reset();
+            // Reset datetime to next hour
+            const nextHour = new Date();
+            nextHour.setHours(nextHour.getHours() + 1);
+            reminderDateInput.value = nextHour.toISOString().slice(0, 16);
+        });
+
+        backBtn.addEventListener('click', () => {
+            showNotification('Navigating back...');
+        });
+
+        searchBtn.addEventListener('click', () => {
+            showNotification('Search feature coming soon!');
+        });
+
+        // Form submission
+        reminderForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const title = reminderTitleInput.value.trim();
+            const description = reminderDescriptionInput.value.trim();
+            const dateTime = new Date(reminderDateInput.value);
+            const priority = reminderPriorityInput.value;
+            
+            if (!title) {
+                showNotification('Please enter a title for the reminder');
+                return;
+            }
+            
+            // Format date for display
+            const now = new Date();
+            const isToday = dateTime.toDateString() === now.toDateString();
+            const formattedDate = isToday 
+                ? `Today, ${dateTime.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}`
+                : dateTime.toLocaleDateString([], {month: 'short', day: 'numeric'}) + ', ' + 
+                  dateTime.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            
+            // Create new reminder
+            const newReminder = {
+                id: generateId(),
+                title,
+                description: description || "No description provided",
+                date: formattedDate,
+                priority,
+                status: 'active'
+            };
+            
+            reminders.push(newReminder);
+            renderReminders();
+            modalOverlay.style.display = 'none';
+            reminderForm.reset();
+            
+            // Reset datetime to next hour
+            const nextHour = new Date();
+            nextHour.setHours(nextHour.getHours() + 1);
+            reminderDateInput.value = nextHour.toISOString().slice(0, 16);
+            
+            showNotification('New reminder created successfully!');
+        });
+
+        // Close modal when clicking outside
+        modalOverlay.addEventListener('click', (e) => {
+            if (e.target === modalOverlay) {
+                modalOverlay.style.display = 'none';
+                reminderForm.reset();
+                // Reset datetime to next hour
+                const nextHour = new Date();
+                nextHour.setHours(nextHour.getHours() + 1);
+                reminderDateInput.value = nextHour.toISOString().slice(0, 16);
+            }
+        });
+
+        // Tab bar interactions
+        document.querySelectorAll('.tab-item').forEach(tab => {
+            tab.addEventListener('click', function(e) {
+                e.preventDefault();
+                document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                
+                const tabLabel = this.querySelector('.tab-label').textContent;
+                if (tabLabel !== 'Reminders') {
+                    showNotification(`Navigating to ${tabLabel}...`);
+                }
+            });
+        });
+
+        // Initialize the app
+        renderReminders();
+
+        // Simulate real-time updates
+        setInterval(() => {
+            const timeElement = document.querySelector('.time');
+            const now = new Date();
+            timeElement.textContent = now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+        }, 60000);
+    </script>
+</body>
+</html>
